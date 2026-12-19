@@ -8,11 +8,13 @@ import {
 	refreshJwtToken,
 } from '../controllers/auth.controller';
 import { authenticate } from '../middlewares/auth.middleware';
+import { validateBody } from '../middlewares/validate.middleware';
+import { loginSchema, signupSchema } from '../schemas/auth.schema';
 
 const router = express.Router();
 
-router.post('/signup', signupController);
-router.post('/login', loginController);
+router.post('/signup', validateBody(signupSchema), signupController);
+router.post('/login', validateBody(loginSchema), loginController);
 router.post('/logout', logoutController);
 router.post('/refresh-token', refreshJwtToken);
 router.get('/me', authenticate, (req: Request, res: Response) => {
