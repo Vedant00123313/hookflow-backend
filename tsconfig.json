@@ -1,0 +1,22 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "commonjs",
+
+		"rootDir": ".",
+		"outDir": "./dist",
+
+		"types": ["node"],
+
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"skipLibCheck": true,
+
+		"sourceMap": true,
+		"noEmitOnError": true
+	},
+	"include": ["**/*.ts", "models/index.js", "models/user.js"],
+	"exclude": ["node_modules", "dist", "migrations", "seeders"]
+}

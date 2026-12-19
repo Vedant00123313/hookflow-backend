@@ -1,0 +1,39 @@
+const { DataTypes, Model } = require('sequelize');
+
+module.exports = (sequelize) => {
+	const User = sequelize.define(
+		'User',
+		{
+			id: {
+				type: DataTypes.INTEGER,
+				primaryKey: true,
+				autoIncrement: true,
+			},
+			name: {
+				type: DataTypes.STRING(100),
+				allowNull: false,
+			},
+			email: {
+				type: DataTypes.STRING(255),
+				unique: true,
+				allowNull: false,
+			},
+			passwordHash: {
+				type: DataTypes.STRING,
+				allowNull: false,
+			},
+		},
+		{
+			tableName: 'users',
+		},
+	);
+
+	User.associate = (models) => {
+		User.hasMany(models.RefreshToken, {
+			foreignKey: 'userId',
+			as: 'refreshTokens',
+		});
+	};
+
+	return User;
+};
