@@ -18,6 +18,10 @@ module.exports = (sequelize) => {
 				type: DataTypes.STRING,
 				allowNull: false,
 			},
+			urlHash: {
+				type: DataTypes.STRING(64),
+				allowNull: false,
+			},
 			active: {
 				type: DataTypes.BOOLEAN,
 				allowNull: false,
