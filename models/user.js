@@ -1,4 +1,4 @@
-const { DataTypes, Model } = require('sequelize');
+const { DataTypes } = require('sequelize');
 
 module.exports = (sequelize) => {
 	const User = sequelize.define(
@@ -32,6 +32,11 @@ module.exports = (sequelize) => {
 		User.hasMany(models.RefreshToken, {
 			foreignKey: 'userId',
 			as: 'refreshTokens',
+		});
+
+		User.hasMany(models.WebhookEndpoint, {
+			foreignKey: 'userId',
+			as: 'webhookEndpoints',
 		});
 	};
 
