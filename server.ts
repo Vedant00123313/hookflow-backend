@@ -3,6 +3,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 
 import authRoutes from './routes/authRoutes';
+import endpointRoutes from './routes/webhookEndpoint.routes';
 const db = require('./models');
 
 const app = express();
@@ -11,6 +12,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use('/auth', authRoutes);
+app.use('/api/endpoints', endpointRoutes);
 
 const port = Number(process.env.SERVER_PORT ?? 3000);
 
