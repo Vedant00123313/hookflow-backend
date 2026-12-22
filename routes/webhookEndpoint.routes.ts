@@ -13,6 +13,7 @@ import {
 	getEndpointSubscriptions,
 	patchEndpoint,
 	postEndpoints,
+	postRotateSecret,
 	putEndpointSubscription,
 } from '../controllers/webhookEndpoint.controller';
 
@@ -41,5 +42,7 @@ router.put(
 	putEndpointSubscription,
 );
 router.get('/:id/subscriptions', authenticate, getEndpointSubscriptions);
+
+router.post('/:id/rotate-secret', authenticate, postRotateSecret);
 
 export default router;

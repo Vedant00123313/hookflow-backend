@@ -22,6 +22,10 @@ module.exports = (sequelize) => {
 				type: DataTypes.STRING(64),
 				allowNull: false,
 			},
+			signingSecret: {
+				type: DataTypes.STRING,
+				allowNull: false,
+			},
 			active: {
 				type: DataTypes.BOOLEAN,
 				allowNull: false,

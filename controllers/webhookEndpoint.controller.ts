@@ -1,20 +1,43 @@
 import { Request, Response } from 'express';
-import { createHash } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { Transaction } from 'sequelize';
+import { encryptSecret } from '../utils/encryptSecret';
 const db = require('../models');
+
+//utils
+function getEncryptionSecretAndKey() {
+	const secret = randomBytes(32).toString('base64url');
+	const encryptionKey = Buffer.from(
+		process.env.ENDPOINT_SECRET_ENCRYPTION_KEY || '',
+		'hex',
+	);
+
+	if (encryptionKey.length !== 32) {
+		throw new Error('Invalid endpoint encryption key');
+	}
+
+	return { secret, encryptionKey };
+}
 
 async function postEndpoints(req: Request, res: Response): Promise<void> {
 	const userId = req.user!.id;
 	const { url } = req.body;
 
 	const urlHash = createHash('sha256').update(url).digest('hex');
+	const { secret, encryptionKey } = getEncryptionSecretAndKey();
+
+	const signingSecret = encryptSecret(secret, encryptionKey);
 	try {
 		await db.WebhookEndpoint.create({
 			userId,
 			url,
 			urlHash,
+			signingSecret,
 		});
-		res.status(201).json({ message: 'Endpoint Created Successfully' });
+		res.status(201).json({
+			message: 'Endpoint Created Successfully',
+			signingSecret: secret,
+		});
 	} catch (error) {
 		if (
 			error instanceof Error &&
@@ -33,6 +56,7 @@ async function getEndpoints(req: Request, res: Response): Promise<void> {
 	try {
 		const endpoints = await db.WebhookEndpoint.findAll({
 			where: { userId },
+			attributes: ['id', 'url', 'active'],
 			order: [['createdAt', 'DESC']],
 		});
 		res.json({ endpoints });
@@ -55,6 +79,7 @@ async function getEndpoint(req: Request, res: Response): Promise<void> {
 				id: endpointId,
 				userId,
 			},
+			attributes: ['id', 'url', 'active'],
 		});
 		if (!endpoint) {
 			res.status(404).json({ message: 'Endpoint Not Found' });
@@ -209,6 +234,41 @@ async function getEndpointSubscriptions(
 	}
 }
 
+async function postRotateSecret(req: Request, res: Response): Promise<void> {
+	const userId = req.user!.id;
+	const endpointId = Number(req.params.id);
+
+	if (endpointId <= 0 || !Number.isInteger(endpointId)) {
+		res.status(400).json({ message: 'Invalid/Missing Endpoint Id' });
+		return;
+	}
+
+	try {
+		const endpoint = await db.WebhookEndpoint.findOne({
+			where: { id: endpointId, userId },
+		});
+		if (!endpoint) {
+			res.status(404).json({ message: 'Endpoint not found' });
+			return;
+		}
+
+		const { secret, encryptionKey } = getEncryptionSecretAndKey();
+
+		const signingSecret = encryptSecret(secret, encryptionKey);
+
+		endpoint.signingSecret = signingSecret;
+		await endpoint.save();
+
+		res.status(200).json({
+			message: 'Secret rotated successfully',
+			signingSecret: secret,
+		});
+	} catch (error) {
+		console.error('postRotateSecret controller error: ', error);
+		res.status(500).json({ message: 'Internal Server Error' });
+	}
+}
+
 export {
 	postEndpoints,
 	getEndpoints,
@@ -217,4 +277,5 @@ export {
 	deleteEndpoint,
 	putEndpointSubscription,
 	getEndpointSubscriptions,
+	postRotateSecret,
 };
