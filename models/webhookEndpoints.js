@@ -15,7 +15,7 @@ module.exports = (sequelize) => {
 				allowNull: false,
 			},
 			url: {
-				type: DataTypes.STRING,
+				type: DataTypes.STRING(2048),
 				allowNull: false,
 			},
 			urlHash: {
