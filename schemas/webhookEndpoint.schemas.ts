@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { string, z } from 'zod';
 
 export const createWebhookEndpointSchema = z.object({
 	url: z
@@ -17,3 +17,24 @@ export const updateWebhookEndpointSchema = z
 	.refine((data) => data.url != undefined || data.active != undefined, {
 		error: 'At least one field must be provided',
 	});
+
+export const updateEndpointSubscriptionSchema = z.object({
+	eventTypes: z
+		.array(
+			z
+				.string()
+				.trim()
+				.min(1, 'Event type cannot be empty')
+				.max(100)
+				.toLowerCase(),
+			{
+				error: 'Array of strings required',
+			},
+		)
+		.refine(
+			(data) => {
+				return new Set(data).size === data.length;
+			},
+			{ error: 'Duplicate subscriptions not allowed' },
+		),
+});

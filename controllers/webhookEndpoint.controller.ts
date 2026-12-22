@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { createHash } from 'crypto';
+import { Transaction } from 'sequelize';
 const db = require('../models');
 
 async function postEndpoints(req: Request, res: Response): Promise<void> {
@@ -128,10 +129,92 @@ async function deleteEndpoint(req: Request, res: Response): Promise<void> {
 	}
 }
 
+async function putEndpointSubscription(
+	req: Request,
+	res: Response,
+): Promise<void> {
+	const userId = req.user!.id;
+	const endpointId = Number(req.params.id);
+
+	if (endpointId <= 0 || !Number.isInteger(endpointId)) {
+		res.status(400).json({ message: 'Invalid/Missing Endpoint Id' });
+		return;
+	}
+	const eventTypes = req.body.eventTypes;
+
+	try {
+		const endpoint = await db.WebhookEndpoint.findOne({
+			where: { id: endpointId, userId },
+		});
+		if (!endpoint) {
+			res.status(404).json({ message: 'Endpoint not found' });
+			return;
+		}
+
+		const rows = eventTypes.map((eventType: string) => {
+			return { endpointId, eventType };
+		});
+
+		await db.sequelize.transaction(async (t: Transaction) => {
+			await db.EndpointSubscription.destroy({
+				where: { endpointId },
+				transaction: t,
+			});
+			await db.EndpointSubscription.bulkCreate(rows, { transaction: t });
+		});
+
+		res.status(200).json({
+			message: 'Subscriptions updated successfully',
+		});
+	} catch (error) {
+		console.error('putEndpointSubscription controller error: ', error);
+		res.status(500).json({ message: 'Internal Server Error' });
+	}
+}
+
+async function getEndpointSubscriptions(
+	req: Request,
+	res: Response,
+): Promise<void> {
+	const userId = req.user!.id;
+	const endpointId = Number(req.params.id);
+
+	if (endpointId <= 0 || !Number.isInteger(endpointId)) {
+		res.status(400).json({ message: 'Invalid/Missing Endpoint Id' });
+		return;
+	}
+
+	try {
+		const endpoint = await db.WebhookEndpoint.findOne({
+			where: { id: endpointId, userId },
+			include: [
+				{
+					model: db.EndpointSubscription,
+					as: 'subscriptions',
+					attributes: ['eventType'],
+				},
+			],
+		});
+		if (!endpoint) {
+			res.status(404).json({ message: 'Endpoint not found' });
+			return;
+		}
+
+		res.status(200).json({
+			eventTypes: endpoint.subscriptions.map((s: any) => s.eventType),
+		});
+	} catch (error) {
+		console.error('getEndpointSubscriptions controller error: ', error);
+		res.status(500).json({ message: 'Internal Server Error' });
+	}
+}
+
 export {
 	postEndpoints,
 	getEndpoints,
 	getEndpoint,
 	patchEndpoint,
 	deleteEndpoint,
+	putEndpointSubscription,
+	getEndpointSubscriptions,
 };
