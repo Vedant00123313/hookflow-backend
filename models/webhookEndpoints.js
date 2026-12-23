@@ -47,6 +47,11 @@ module.exports = (sequelize) => {
 			foreignKey: 'endpointId',
 			as: 'subscriptions',
 		});
+
+		WebhookEndpoint.hasMany(models.EventDelivery, {
+			foreignKey: 'endpointId',
+			as: 'deliveries',
+		});
 	};
 	return WebhookEndpoint;
 };

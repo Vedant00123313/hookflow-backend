@@ -38,6 +38,11 @@ module.exports = (sequelize) => {
 			foreignKey: 'userId',
 			as: 'webhookEndpoints',
 		});
+
+		User.hasMany(models.Event, {
+			foreignKey: 'userId',
+			as: 'events',
+		});
 	};
 
 	return User;
