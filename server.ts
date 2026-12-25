@@ -14,7 +14,7 @@ app.use(express.json({ limit: '256kb' }));
 app.use(cookieParser());
 
 app.use('/auth', authRoutes);
-app.use('/apiKeys', apiKeyRoutes);
+app.use('/api-keys', apiKeyRoutes);
 app.use('/endpoints', endpointRoutes);
 app.use('/events', eventRoutes);
 

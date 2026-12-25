@@ -20,7 +20,7 @@ async function postEvents(req: Request, res: Response): Promise<void> {
 			eventId = event.id;
 
 			const endpoints = await db.WebhookEndpoint.findAll({
-				where: { userId },
+				where: { userId, active: true },
 				include: [
 					{
 						model: db.EndpointSubscription,

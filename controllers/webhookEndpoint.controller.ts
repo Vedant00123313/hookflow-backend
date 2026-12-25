@@ -28,7 +28,7 @@ async function postEndpoints(req: Request, res: Response): Promise<void> {
 
 	const signingSecret = encryptSecret(secret, encryptionKey);
 	try {
-		await db.WebhookEndpoint.create({
+		const storedEndpoint = await db.WebhookEndpoint.create({
 			userId,
 			url,
 			urlHash,
@@ -36,6 +36,7 @@ async function postEndpoints(req: Request, res: Response): Promise<void> {
 		});
 		res.status(201).json({
 			message: 'Endpoint Created Successfully',
+			id: storedEndpoint.id,
 			signingSecret: secret,
 		});
 	} catch (error) {

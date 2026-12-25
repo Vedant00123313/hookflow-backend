@@ -20,12 +20,12 @@ async function postApiKey(
 	next: NextFunction,
 ): Promise<void> {
 	const userId = req.user!.id;
-	const name = req.body.name?.trim();
+	const name = req.body?.name?.trim();
 
 	if (!name || name.length > 100) {
 		res
 			.status(400)
-			.json({ message: 'Name must be between 1 and 100 characters' });
+			.json({ message: 'name field must be between 1 and 100 characters' });
 		return;
 	}
 
