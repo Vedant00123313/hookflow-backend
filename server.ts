@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import authRoutes from './routes/authRoutes';
 import endpointRoutes from './routes/webhookEndpoint.routes';
 import eventRoutes from './routes/event.routes';
+import apiKeyRoutes from './routes/apiKey.routes';
 const db = require('./models');
 
 const app = express();
@@ -13,7 +14,8 @@ app.use(express.json({ limit: '256kb' }));
 app.use(cookieParser());
 
 app.use('/auth', authRoutes);
-app.use('/api/endpoints', endpointRoutes);
+app.use('/apiKeys', apiKeyRoutes);
+app.use('/endpoints', endpointRoutes);
 app.use('/events', eventRoutes);
 
 const port = Number(process.env.SERVER_PORT ?? 3000);

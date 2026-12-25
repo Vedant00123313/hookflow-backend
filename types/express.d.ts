@@ -4,7 +4,7 @@ declare global {
 			user?: {
 				id: number;
 				role: string;
-				jti: string;
+				jti?: string;
 			};
 		}
 	}

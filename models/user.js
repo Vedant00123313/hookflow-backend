@@ -43,6 +43,11 @@ module.exports = (sequelize) => {
 			foreignKey: 'userId',
 			as: 'events',
 		});
+
+		User.hasMany(models.ApiKey, {
+			foreignKey: 'userId',
+			as: 'apiKeys',
+		});
 	};
 
 	return User;

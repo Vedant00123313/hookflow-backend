@@ -24,7 +24,7 @@ module.exports = (sequelize) => {
 			},
 		},
 		{
-			tablename: 'events',
+			tableName: 'events',
 			timestamps: true,
 			updatedAt: false,
 		},
