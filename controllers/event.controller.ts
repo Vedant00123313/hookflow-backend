@@ -60,7 +60,7 @@ async function postEvents(req: Request, res: Response): Promise<void> {
 
 		results.forEach((result) => {
 			if (result.status === 'rejected') {
-				console.error('Error Queuing into the queue: ', result.reason);
+				console.error('Error EnQueuing into the queue: ', result.reason);
 			}
 		});
 

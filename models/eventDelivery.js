@@ -38,6 +38,11 @@ module.exports = (sequelize) => {
 			foreignKey: 'endpointId',
 			as: 'endpoint',
 		});
+
+		EventDelivery.hasMany(models.EventDeliveryAttempt, {
+			foreignKey: 'deliveryId',
+			as: 'attempts',
+		});
 	};
 
 	return EventDelivery;
